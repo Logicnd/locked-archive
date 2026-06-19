@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>ACCESS_RESTRICTED</title>
+  <title>Log On to Windows</title>
   <link rel="stylesheet" href="styles.css">
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -10,28 +10,73 @@
 </head>
 <body>
 
-  <div class="scanline"></div>
+  <div class="window" id="mainWindow">
+    <div class="title-bar">
+      <div class="title-bar-text">
+        <span class="title-bar-icon"></span>
+        Log On to Windows
+      </div>
+      <div class="title-bar-buttons">
+        <button class="title-btn" onclick="void(0)">_</button>
+        <button class="title-btn" onclick="void(0)">&#9633;</button>
+        <button class="title-btn" onclick="void(0)">&#x2715;</button>
+      </div>
+    </div>
 
-  <div class="hidden-message" style="top: 15%; left: 10%;">THEY_ARE_WATCHING</div>
-  <div class="hidden-message" style="top: 70%; right: 8%;">PROTOCOL_7_ACTIVE</div>
-  <div class="hidden-message" style="bottom: 20%; left: 15%;">TRUST_NO_ONE</div>
+    <div class="window-body">
+      <div class="dialog-icon-row">
+        <div class="dialog-icon">&#128274;</div>
+        <div class="dialog-text">
+          <strong>Enter Network Password</strong>
+          Type a user name and password to log on to:<br>
+          <strong>WORKGROUP\RESTRICTED</strong>
+        </div>
+      </div>
 
-  <div class="corner-text" style="bottom: 10px; left: 10px;">NODE://0x7F3A</div>
-  <div class="corner-text" style="top: 10px; right: 10px;">SIGINT::ENABLED</div>
+      <hr class="win-hr">
 
-  <div class="container">
-    <div class="box">
-      <p>INITIATE ACCESS SEQUENCE</p>
-
-      <input id="pass" type="password" placeholder="ENTER KEY" autocomplete="off">
-      <br>
-      <button onclick="check()">EXECUTE</button>
+      <div class="form-row">
+        <label for="user">User name:</label>
+        <input id="user" type="text" value="GUEST" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <label for="pass">Password:</label>
+        <input id="pass" type="text" placeholder="" autocomplete="off">
+      </div>
 
       <div id="status"></div>
+
+      <hr class="win-hr">
+
+      <div class="button-row">
+        <button class="win-btn default" onclick="check()">OK</button>
+        <button class="win-btn" onclick="document.getElementById('pass').value=''">Cancel</button>
+        <button class="win-btn" onclick="showHelp()">Help</button>
+      </div>
     </div>
+  </div>
+
+  <div class="taskbar">
+    <button class="start-btn">&#9658; Start</button>
+    <div class="taskbar-item">Log On to Windows</div>
+    <div class="taskbar-clock" id="clock">00:00</div>
   </div>
 
   <script src="script.js"></script>
   <script src="network-chatter.js"></script>
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent =
+        now.getHours().toString().padStart(2, "0") + ":" +
+        now.getMinutes().toString().padStart(2, "0");
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    function showHelp() {
+      alert("Help is not available.\n\nError: HELP.HLP could not be found.\n\nPlease contact your system administrator.");
+    }
+  </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const corsHeaders = {
+const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
@@ -8,26 +8,31 @@ const corsHeaders = {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 200, headers: corsHeaders });
+    return new Response(null, { status: 200, headers: cors });
   }
 
   const body = await req.json().catch(() => ({}));
 
-  const data = {
-    status: "FLAGGED",
-    threat_level: "ELEVATED",
-    node: body.node || "0x7F3A",
-    timestamp: new Date().toISOString(),
-    message: "SUSPICIOUS_ACTIVITY_DETECTED",
-    action: "MONITORING_INTENSIFIED"
-  };
-
-  return new Response(JSON.stringify(data), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-      ...corsHeaders,
-      "X-Threat-Level": "ELEVATED"
+  return new Response(
+    JSON.stringify({
+      error: "none",
+      status: "ok",
+      flagged: true,
+      threat_level: "ELEVATED",
+      attempts: body.attempts ?? 0,
+      message: "all your base are belong to us",
+      timestamp: new Date().toISOString()
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Powered-By": "PHP/4.3.2",
+        "Server": "Apache/1.3.27 (Unix)",
+        "X-Clacks-Overhead": "GNU Terry Pratchett",
+        "X-Threat-Level": "ELEVATED",
+        ...cors
+      }
     }
-  });
+  );
 });

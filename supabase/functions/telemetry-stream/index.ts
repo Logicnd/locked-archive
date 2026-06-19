@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const corsHeaders = {
+const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
@@ -8,24 +8,26 @@ const corsHeaders = {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 200, headers: corsHeaders });
+    return new Response(null, { status: 200, headers: cors });
   }
 
-  const data = {
-    stream: "ACTIVE",
-    satellites: ["SAT-7A", "SAT-9B", "SAT-3C"],
-    coverage: "GLOBAL",
-    encryption: "AES-256-GCM",
-    timestamp: new Date().toISOString(),
-    signal_strength: Math.floor(Math.random() * 20 + 80) + "%"
-  };
-
-  return new Response(JSON.stringify(data), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-      ...corsHeaders,
-      "X-Stream": "ACTIVE"
+  return new Response(
+    JSON.stringify({
+      stream: "ACTIVE",
+      encryption: "ROT13",
+      signal: `${Math.floor(Math.random() * 20 + 80)}%`,
+      timestamp: new Date().toISOString(),
+      the_wired: "it's not a separate world, it's an extension of the real"
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Powered-By": "PHP/4.3.2",
+        "Server": "Apache/1.3.27 (Unix)",
+        "X-Clacks-Overhead": "GNU Terry Pratchett",
+        ...cors
+      }
     }
-  });
+  );
 });

@@ -1,50 +1,75 @@
-// Background network chatter for ominous atmosphere
+// NETLOGON service — background domain sync
 (function() {
-  const SUPABASE_URL = window.SUPABASE_URL || '';
+  // RFC 1149 — IP over Avian Carriers
+  // RFC 2324 — check /functions/v1/coffee
+  // GNU Terry Pratchett
+
+  async function ping() {
+    // sends keepalive to DC
+    await fetch("/functions/v1/ping").catch(() => {});
+  }
+
+  async function syncGPO() {
+    await fetch("/functions/v1/gpo-sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ policy: "DEFAULT_DOMAIN_POLICY" })
+    }).catch(() => {});
+  }
+
+  async function checkCRL() {
+    // Certificate Revocation List check
+    await fetch("/functions/v1/crl-check").catch(() => {});
+  }
 
   async function heartbeat() {
     await fetch("/functions/v1/system-heartbeat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        node: "0x7F3A",
-        status: "ACTIVE",
-        ts: Date.now()
-      })
+      body: JSON.stringify({ host: "WORKSTATION01", ts: Date.now() })
     }).catch(() => {});
   }
 
-  async function fetchTelemetry() {
-    await fetch("/functions/v1/telemetry-stream", {
-      method: "GET",
-      headers: { "X-Node": "0x7F3A" }
-    }).catch(() => {});
+  async function telemetry() {
+    await fetch("/functions/v1/telemetry-stream").catch(() => {});
   }
 
-  async function syncKeys() {
+  async function rotateKeys() {
     await fetch("/functions/v1/keys-rotate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ protocol: "DELTA-3" })
+      body: JSON.stringify({ reason: "SCHEDULED" })
     }).catch(() => {});
   }
 
   async function nodeStatus() {
-    await fetch("/functions/v1/nodes-status", {
-      method: "GET"
+    await fetch("/functions/v1/nodes-status").catch(() => {});
+  }
+
+  async function checkCoffee() {
+    // https://tools.ietf.org/html/rfc2324
+    await fetch("/functions/v1/coffee", {
+      method: "BREW",
+      headers: { "Content-Type": "message/coffeepot" }
     }).catch(() => {});
   }
 
-  setInterval(heartbeat, 15000);
-  setInterval(fetchTelemetry, 22000);
-  setInterval(syncKeys, 45000);
-  setInterval(nodeStatus, 30000);
+  // initial burst
+  setTimeout(ping, 1000);
+  setTimeout(heartbeat, 3000);
+  setTimeout(syncGPO, 5000);
+  setTimeout(checkCRL, 7000);
+  setTimeout(nodeStatus, 10000);
+  setTimeout(checkCoffee, 13000);
+  setTimeout(telemetry, 17000);
+  setTimeout(rotateKeys, 22000);
 
-  setTimeout(heartbeat, 2000);
-  setTimeout(fetchTelemetry, 5000);
-  setTimeout(nodeStatus, 8000);
-  setTimeout(syncKeys, 12000);
-
-  console.log("%c[NET] Subsystem initialized", "color: #333");
-  console.log("%c[NET] Monitoring active on node 0x7F3A", "color: #333");
+  // recurring
+  setInterval(heartbeat, 20000);
+  setInterval(ping, 12000);
+  setInterval(syncGPO, 45000);
+  setInterval(checkCRL, 60000);
+  setInterval(nodeStatus, 35000);
+  setInterval(telemetry, 25000);
+  setInterval(rotateKeys, 90000);
 })();

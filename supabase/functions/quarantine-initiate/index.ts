@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const corsHeaders = {
+const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
@@ -8,25 +8,28 @@ const corsHeaders = {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 200, headers: corsHeaders });
+    return new Response(null, { status: 200, headers: cors });
   }
 
-  const data = {
-    status: "QUARANTINE_PENDING",
-    protocol: "LOCKDOWN-9",
-    node: "0x7F3A",
-    timestamp: new Date().toISOString(),
-    message: "MULTIPLE_FAILED_ATTEMPTS_DETECTED",
-    grace_period_seconds: 300,
-    action_required: "WAIT OR CONTACT_ADMIN"
-  };
-
-  return new Response(JSON.stringify(data), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-      ...corsHeaders,
-      "X-Quarantine-Status": "PENDING"
+  return new Response(
+    JSON.stringify({
+      status: "QUARANTINE_PENDING",
+      policy: "ACCOUNT_LOCKOUT_POLICY",
+      lockout_duration_minutes: 30,
+      admin_notified: false,
+      cake: false,
+      timestamp: new Date().toISOString()
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Powered-By": "PHP/4.3.2",
+        "Server": "Apache/1.3.27 (Unix)",
+        "X-Clacks-Overhead": "GNU Terry Pratchett",
+        "X-Quarantine-Status": "PENDING",
+        ...cors
+      }
     }
-  });
+  );
 });

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const corsHeaders = {
+const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
@@ -8,26 +8,26 @@ const corsHeaders = {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 200, headers: corsHeaders });
+    return new Response(null, { status: 200, headers: cors });
   }
 
-  const body = await req.json().catch(() => ({}));
-
-  const data = {
-    status: "LOGGED",
-    error_id: "ERR-" + Date.now().toString(36).toUpperCase(),
-    node: "0x7F3A",
-    timestamp: new Date().toISOString(),
-    message: "SYSTEM_FAULT_RECORDED",
-    auto_repair_attempted: true
-  };
-
-  return new Response(JSON.stringify(data), {
-    status: 200,
-    headers: {
-      "Content-Type": "application/json",
-      ...corsHeaders,
-      "X-Error-Status": "RECORDED"
+  return new Response(
+    JSON.stringify({
+      status: "LOGGED",
+      error_id: `BSOD-${Date.now().toString(16).toUpperCase()}`,
+      stop_code: "0x0000007E",
+      auto_repair: false,
+      timestamp: new Date().toISOString()
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Powered-By": "PHP/4.3.2",
+        "Server": "Apache/1.3.27 (Unix)",
+        "X-Clacks-Overhead": "GNU Terry Pratchett",
+        ...cors
+      }
     }
-  });
+  );
 });
