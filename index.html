@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Access</title>
+
+  <!-- Link external CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="box">
+    <p>enter password</p>
+
+    <input id="pass" type="text" placeholder="password">
+    <br>
+    <button onclick="check()">submit</button>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // dev note: nothing interesting here
+    console.log("nothing useful here");
+
+    async function getPassword() {
+      const res = await fetch("/api/auth");
+      const data = await res.json();
+
+      return data.key; // probably not important
+    }
+
+    async function check() {
+      const input = document.getElementById("pass").value;
+      const status = document.getElementById("status");
+
+      const real = await getPassword();
+
+      if (input === real) {
+        status.textContent = "ok";
+      } else {
+        status.textContent = "nope";
+      }
+    }
+  </script>
+
+</body>
+</html>
