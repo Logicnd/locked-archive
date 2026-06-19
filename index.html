@@ -2,50 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Access</title>
-
-  <!-- Link external CSS -->
+  <title>ACCESS_RESTRICTED</title>
   <link rel="stylesheet" href="styles.css">
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
 </head>
 <body>
 
-  <div class="box">
-    <p>enter password</p>
+  <div class="scanline"></div>
 
-    <input id="pass" type="text" placeholder="password">
-    <br>
-    <button onclick="check()">submit</button>
+  <div class="hidden-message" style="top: 15%; left: 10%;">THEY_ARE_WATCHING</div>
+  <div class="hidden-message" style="top: 70%; right: 8%;">PROTOCOL_7_ACTIVE</div>
+  <div class="hidden-message" style="bottom: 20%; left: 15%;">TRUST_NO_ONE</div>
 
-    <div id="status"></div>
+  <div class="corner-text" style="bottom: 10px; left: 10px;">NODE://0x7F3A</div>
+  <div class="corner-text" style="top: 10px; right: 10px;">SIGINT::ENABLED</div>
+
+  <div class="container">
+    <div class="box">
+      <p>INITIATE ACCESS SEQUENCE</p>
+
+      <input id="pass" type="password" placeholder="ENTER KEY" autocomplete="off">
+      <br>
+      <button onclick="check()">EXECUTE</button>
+
+      <div id="status"></div>
+    </div>
   </div>
 
-  <script>
-    // dev note: nothing interesting here
-    console.log("nothing useful here");
-
-    async function getPassword() {
-      const res = await fetch("/api/auth");
-      const data = await res.json();
-
-      return data.key; // probably not important
-    }
-
-    async function check() {
-      const input = document.getElementById("pass").value;
-      const status = document.getElementById("status");
-
-      const real = await getPassword();
-
-      if (input === real) {
-        status.textContent = "ok";
-      } else {
-        status.textContent = "nope";
-      }
-    }
-  </script>
-
+  <script src="script.js"></script>
+  <script src="network-chatter.js"></script>
 </body>
 </html>

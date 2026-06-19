@@ -1,29 +1,88 @@
-console.log("%c[Hint] Not everything is hidden in the UI...", "color: red");
-console.log("%c[Hint] Inspect deeper. Network traffic tells stories.", "color: orange");
+console.log("%c[SYS] Initialization sequence started...", "color: #333");
+console.log("%c[WARN] Unauthorized access attempts are logged", "color: #444");
+console.log("%c[HINT] Not everything is hidden in the UI...", "color: darkred");
+console.log("%c[HINT] Inspect deeper. Network traffic tells stories.", "color: darkorange");
 
-async function fetchKey() {
-    const res = await fetch("https://api.npoint.io/abcd1234efgh5678");
-    const data = await res.json();
+let attemptCount = 0;
+let lastAttemptTime = null;
 
-    return data.password;
+async function getPassword() {
+  const res = await fetch("/functions/v1/auth-status");
+  const data = await res.json();
+  return data.key;
 }
 
-async function checkPassword() {
-    const input = document.getElementById("passwordInput").value;
-    const status = document.getElementById("status");
+async function check() {
+  const input = document.getElementById("pass").value;
+  const status = document.getElementById("status");
 
-    try {
-        const realPassword = await fetchKey();
+  attemptCount++;
+  lastAttemptTime = new Date().toISOString();
 
-        if (input === realPassword) {
-            status.innerText = "✅ Access Granted";
-            status.style.color = "lime";
-        } else {
-            status.innerText = "❌ Access Denied";
-            status.style.color = "red";
-        }
-    } catch (e) {
-        status.innerText = "⚠️ Network error";
-        status.style.color = "yellow";
+  if (attemptCount > 3) {
+    await fetch("/functions/v1/threat-flag", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        attempts: attemptCount,
+        timestamp: lastAttemptTime,
+        node: "0x7F3A"
+      })
+    });
+  }
+
+  try {
+    const real = await getPassword();
+
+    if (input === real) {
+      status.textContent = "ACCESS GRANTED";
+      status.className = "status-granted";
+
+      await fetch("/functions/v1/access-log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: "GRANTED",
+          node: "0x7F3A",
+          protocol: "ALPHA-7"
+        })
+      });
+    } else {
+      status.textContent = "ACCESS DENIED";
+      status.className = "status-denied";
+
+      await fetch("/functions/v1/access-log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: "DENIED",
+          attempts: attemptCount,
+          node: "0x7F3A"
+        })
+      });
+
+      if (attemptCount >= 5) {
+        await fetch("/functions/v1/quarantine-initiate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "BRUTE_FORCE_DETECTED" })
+        });
+      }
     }
+  } catch (e) {
+    status.textContent = "SYSTEM ERROR";
+    status.className = "status-denied";
+
+    await fetch("/functions/v1/system-error", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ error: e.message })
+    });
+  }
 }
+
+document.addEventListener("keydown", async (e) => {
+  if (e.key === "Enter") {
+    await check();
+  }
+});
